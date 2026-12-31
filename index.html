@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clean & Safe Trip 실천 서약제 | 부여군시설관리공단</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif; background: #f1f5f9; color: #0f172a; }
+    .sig-canvas { touch-action: none; cursor: crosshair; background: #ffffff; }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: absolute; left: 0; top: 0; width: 100%;
+        background: #ffffff !important; box-shadow: none !important; margin: 0 !important; padding: 12mm !important;
+      }
+      .no-print { display: none !important; }
+      @page { size: A4; margin: 8mm; }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-slate-900 text-white shadow-md no-print">
+    <div class="max-w-5xl mx-auto px-4 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <p class="text-xs text-slate-300 font-medium tracking-wide">부여군시설관리공단</p>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Clean & Safe Trip 실천 서약제</h1>
+      </div>
+      <div class="text-xs text-slate-300 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 self-start sm:self-auto">
+        Google Sheets 실시간 연동 중
+      </div>
+    </div>
+    <!-- 탭 네비게이션 -->
+    <div class="max-w-5xl mx-auto px-4 flex gap-1 overflow-x-auto">
+      <button onclick="switchTab('write')" id="tab-write" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-blue-400 text-white whitespace-nowrap">
+        온라인 서약서 작성
+      </button>
+      <button onclick="switchTab('report')" id="tab-report" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">
+        신고센터 및 상담원 안내
+      </button>
+      <button onclick="switchTab('status')" id="tab-status" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">
+        서약서 작성 현황
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6">
+
+    <!-- 탭 1: 온라인 서약서 작성 -->
+    <section id="section-write" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8">
+      <form id="pledgeForm" class="space-y-6">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <span class="w-1.5 h-5 bg-blue-700 rounded-full inline-block"></span>
+            출장 및 서약자 정보
+          </h2>
+          <!-- 1행: 소속(부서), 직위, 성명 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div>
+              <label for="department" class="block text-sm font-semibold text-slate-700 mb-1">소속(부서) <span class="text-red-500">*</span></label>
+              <select id="department" required class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none">
+                <option value="">부서 선택</option>
+                <option value="기획안전팀">기획안전팀</option>
+                <option value="경영지원팀">경영지원팀</option>
+                <option value="체육시설팀">체육시설팀</option>
+                <option value="청소년수련원">청소년수련원</option>
+                <option value="유스호스텔">유스호스텔</option>
+                <option value="청소년문화의집">청소년문화의집</option>
+                <option value="청소년상담복지센터">청소년상담복지센터</option>
+              </select>
+            </div>
+            <div>
+              <label for="position" class="block text-sm font-semibold text-slate-700 mb-1">직위 <span class="text-red-500">*</span></label>
+              <input type="text" id="position" required placeholder="예: 대리, 주임, 차장" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none" />
+            </div>
+            <div>
+              <label for="name" class="block text-sm font-semibold text-slate-700 mb-1">성명 <span class="text-red-500">*</span></label>
+              <input type="text" id="name" required placeholder="성명 입력" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none" />
+            </div>
+          </div>
+          <!-- 2행: 출장 시작일, 출장 종료일 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="startDate" class="block text-sm font-semibold text-slate-700 mb-1">출장 시작일 <span class="text-red-500">*</span></label>
+              <input type="date" id="startDate" required class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none" />
+            </div>
+            <div>
+              <label for="endDate" class="block text-sm font-semibold text-slate-700 mb-1">출장 종료일 <span class="text-red-500">*</span></label>
+              <input type="date" id="endDate" required class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 실천 서약 항목 -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-blue-700 rounded-full inline-block"></span>
+              실천 서약 항목 (필수 동의)
+            </h2>
+            <label class="flex items-center gap-2 text-sm font-semibold text-blue-700 cursor-pointer select-none">
+              <input type="checkbox" id="checkAll" class="w-4 h-4 accent-blue-700" />
+              전체 동의
+            </label>
+          </div>
+          <div class="space-y-2.5 bg-slate-50 border border-slate-200 rounded-xl p-4 text-sm text-slate-700">
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" class="pledge-check mt-1 w-4 h-4 accent-blue-700" required />
+              <span><strong>1. (사적만남 금지)</strong> 출장 업무와 관련 없는 사적인 만남을 강요하거나 제안하지 않는다.</span>
+            </label>
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" class="pledge-check mt-1 w-4 h-4 accent-blue-700" required />
+              <span><strong>2. (밀폐공간 방문 금지)</strong> 숙소 등 밀폐된 공간에 정당한 업무 목적 없이 방문하거나 타인을 초대하지 않는다.</span>
+            </label>
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" class="pledge-check mt-1 w-4 h-4 accent-blue-700" required />
+              <span><strong>3. (상호 존중)</strong> 음주 회식 강요 등 상대방이 거부감을 느끼는 행위는 하지 않으며, 서로 존중하는 태도를 유지한다.</span>
+            </label>
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" class="pledge-check mt-1 w-4 h-4 accent-blue-700" required />
+              <span><strong>4. (무관용 원칙 수용)</strong> 출장 중 성 비위 사건 발생 시, 공단의 무관용 원칙에 따른 즉각적인 처벌 및 인사 조치 등 모든 책임을 감수한다.</span>
+            </label>
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" class="pledge-check mt-1 w-4 h-4 accent-blue-700" required />
+              <span><strong>5. (신고 의무)</strong> 본인 또는 동료가 피해를 입은 경우, 즉시 공단 성고충상담원에게 도움을 요청하거나 정해진 절차에 따라 신고한다.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 전자서명 -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-1.5 h-5 bg-blue-700 rounded-full inline-block"></span>
+              전자서명 <span class="text-red-500 text-sm">*</span>
+            </h2>
+            <button type="button" onclick="clearSignature()" class="text-xs font-semibold text-slate-600 hover:text-slate-900 border border-slate-300 bg-white px-3 py-1 rounded-lg">
+              서명 지우기
+            </button>
+          </div>
+          <div class="border-2 border-dashed border-slate-300 rounded-xl overflow-hidden bg-white">
+            <canvas id="signatureCanvas" class="sig-canvas w-full h-40 block"></canvas>
+          </div>
+          <p class="text-xs text-slate-500 mt-1.5">마우스 또는 손가락(모바일)으로 서명란에 정자체로 서명해 주세요.</p>
+        </div>
+
+        <button type="submit" id="submitBtn" class="w-full bg-blue-800 hover:bg-blue-900 text-white font-bold py-3.5 rounded-xl shadow-sm transition text-base">
+          서약서 제출하기
+        </button>
+      </form>
+    </section>
+
+    <!-- 탭 2: 신고센터 및 상담원 안내 -->
+    <section id="section-report" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-8">
+        <h2 class="text-lg font-bold text-slate-900 mb-4">신고센터 및 방법</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 text-sm">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <h3 class="font-bold text-slate-900 mb-2">1) 온라인 신고센터</h3>
+            <ul class="space-y-1.5 text-slate-700">
+              <li>• 전자결재시스템 → 게시판 → 내부청렴 → 신고센터</li>
+              <li>• 홈페이지 → 윤리·인권경영 → CEO Hot-line → 신고센터</li>
+            </ul>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <h3 class="font-bold text-slate-900 mb-2">2) 오프라인 신고센터</h3>
+            <p class="text-slate-700">기획안전팀(<strong>041-832-5508</strong>) 담당자 및 아래 성고충상담원</p>
+          </div>
+        </div>
+
+        <h3 class="font-bold text-slate-900 mb-2 text-sm">성고충상담원 명단</h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="px-4 py-2.5 font-semibold">소속</th>
+                <th class="px-4 py-2.5 font-semibold">직위</th>
+                <th class="px-4 py-2.5 font-semibold">성명</th>
+                <th class="px-4 py-2.5 font-semibold">성별</th>
+                <th class="px-4 py-2.5 font-semibold">연락처</th>
+                <th class="px-4 py-2.5 font-semibold">이메일</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr><td class="px-4 py-2.5">기획안전팀</td><td class="px-4 py-2.5">대리</td><td class="px-4 py-2.5 font-medium">이정기</td><td class="px-4 py-2.5">남자</td><td class="px-4 py-2.5">010-6474-1311</td><td class="px-4 py-2.5">leejk1311@buyeofmc.or.kr</td></tr>
+              <tr><td class="px-4 py-2.5">기획안전팀</td><td class="px-4 py-2.5">주임</td><td class="px-4 py-2.5 font-medium">김연희</td><td class="px-4 py-2.5">여자</td><td class="px-4 py-2.5">010-6365-9101</td><td class="px-4 py-2.5">yeonhee@buyeofmc.or.kr</td></tr>
+              <tr><td class="px-4 py-2.5">경영지원팀</td><td class="px-4 py-2.5">차장</td><td class="px-4 py-2.5 font-medium">송범진</td><td class="px-4 py-2.5">남자</td><td class="px-4 py-2.5">010-7447-7077</td><td class="px-4 py-2.5">raichou@buyeofmc.or.kr</td></tr>
+              <tr><td class="px-4 py-2.5">유스호스텔</td><td class="px-4 py-2.5">대리</td><td class="px-4 py-2.5 font-medium">소혜선</td><td class="px-4 py-2.5">여자</td><td class="px-4 py-2.5">010-8668-0970</td><td class="px-4 py-2.5">thgptjs@buyeofmc.or.kr</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 3: 서약서 작성 현황 -->
+    <section id="section-status" class="hidden space-y-5">
+      <!-- 통계 카드 -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">총 제출 건수</p>
+          <p id="statTotal" class="text-2xl font-bold text-slate-900 mt-1">0건</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">이번 달 서약 건수</p>
+          <p id="statMonth" class="text-2xl font-bold text-blue-700 mt-1">0건</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs font-semibold text-slate-500">참여 부서 수</p>
+          <p id="statDepts" class="text-2xl font-bold text-emerald-700 mt-1">0개</p>
+        </div>
+      </div>
+
+      <!-- 필터 및 목록 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-col md:flex-row gap-3 mb-4">
+          <input type="text" id="filterName" oninput="renderTable()" placeholder="성명 또는 접수번호 검색" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-600" />
+          <select id="filterDept" onchange="renderTable()" class="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-600">
+            <option value="">전체 부서</option>
+            <option value="기획안전팀">기획안전팀</option>
+            <option value="경영지원팀">경영지원팀</option>
+            <option value="체육시설팀">체육시설팀</option>
+            <option value="청소년수련원">청소년수련원</option>
+            <option value="유스호스텔">유스호스텔</option>
+            <option value="청소년문화의집">청소년문화의집</option>
+            <option value="청소년상담복지센터">청소년상담복지센터</option>
+          </select>
+          <input type="month" id="filterMonth" onchange="renderTable()" class="rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-600" />
+          <button onclick="loadRecords()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-sm font-semibold">새로고침</button>
+          <button onclick="downloadCSV()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-sm font-semibold">CSV 다운로드</button>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-700">
+              <tr>
+                <th class="px-3 py-2.5 font-semibold whitespace-nowrap">접수번호</th>
+                <th class="px-3 py-2.5 font-semibold whitespace-nowrap">제출일시</th>
+                <th class="px-3 py-2.5 font-semibold whitespace-nowrap">소속(부서)</th>
+                <th class="px-3 py-2.5 font-semibold whitespace-nowrap">직위</th>
+                <th class="px-3 py-2.5 font-semibold whitespace-nowrap">성명</th>
+                <th class="px-3 py-2.5 font-semibold whitespace-nowrap">출장기간</th>
+                <th class="px-3 py-2.5 font-semibold text-center whitespace-nowrap">관리</th>
+              </tr>
+            </thead>
+            <tbody id="statusTableBody" class="divide-y divide-slate-200">
+              <tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">데이터를 불러오는 중...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 제출 완료 모달 -->
+  <div id="receiptModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl text-center">
+      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-3 text-2xl font-bold">✓</div>
+      <h3 class="text-lg font-bold text-slate-900">서약서 제출이 완료되었습니다</h3>
+      <p class="text-sm text-slate-600 mt-1">전자결재 출장신청서에 아래 접수번호를 기입해 주세요.</p>
+      <div class="bg-slate-100 rounded-xl p-3 my-4 flex items-center justify-between gap-2">
+        <span id="modalReceiptId" class="font-mono font-bold text-blue-800 text-base"></span>
+        <button onclick="copyReceiptId()" class="text-xs bg-blue-800 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-blue-900">복사</button>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="openLatestPrint()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white py-2.5 rounded-lg text-sm font-semibold">원본 인쇄/PDF</button>
+        <button onclick="closeReceiptModal()" class="flex-1 border border-slate-300 text-slate-700 py-2.5 rounded-lg text-sm font-semibold hover:bg-slate-50">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- A4 서약서 원본 상세/인쇄 모달 -->
+  <div id="printModal" class="hidden fixed inset-0 bg-black/50 overflow-y-auto p-4 z-50">
+    <div class="max-w-3xl mx-auto">
+      <div class="flex justify-end gap-2 mb-2 no-print">
+        <button onclick="window.print()" class="bg-blue-800 text-white px-4 py-2 rounded-lg text-sm font-semibold shadow">인쇄 / PDF 저장</button>
+        <button onclick="closePrintModal()" class="bg-white text-slate-800 px-4 py-2 rounded-lg text-sm font-semibold shadow">닫기</button>
+      </div>
+      <div id="printArea" class="bg-white p-8 sm:p-10 rounded-xl shadow-xl border border-slate-200 text-slate-900">
+        <div class="text-center border-b-2 border-slate-900 pb-4 mb-5">
+          <p class="text-xs text-slate-500 mb-1">접수번호: <span id="pReceiptId" class="font-mono font-semibold text-slate-800"></span></p>
+          <h2 class="text-2xl font-extrabold tracking-tight">「Clean & Safe Trip」 실천 서약서</h2>
+        </div>
+
+        <table class="w-full border-collapse border border-slate-400 text-sm mb-5">
+          <tr>
+            <th class="border border-slate-400 bg-slate-100 px-3 py-2 w-24">소속</th>
+            <td id="pDept" class="border border-slate-400 px-3 py-2"></td>
+            <th class="border border-slate-400 bg-slate-100 px-3 py-2 w-24">직위</th>
+            <td id="pPos" class="border border-slate-400 px-3 py-2"></td>
+          </tr>
+          <tr>
+            <th class="border border-slate-400 bg-slate-100 px-3 py-2">성명</th>
+            <td id="pName" class="border border-slate-400 px-3 py-2"></td>
+            <th class="border border-slate-400 bg-slate-100 px-3 py-2">출장기간</th>
+            <td id="pPeriod" class="border border-slate-400 px-3 py-2"></td>
+          </tr>
+        </table>
+
+        <p class="text-sm font-medium mb-3">
+          본인은 출장 기간 중 공직기강을 확립하고 건전한 조직문화를 조성하기 위하여 다음 사항을 준수할 것을 엄숙히 서약합니다.
+        </p>
+
+        <ol class="space-y-1.5 text-sm leading-relaxed mb-5 list-none pl-1">
+          <li>1. (사적만남 금지) 출장 업무와 관련 없는 사적인 만남을 강요하거나 제안하지 않는다.</li>
+          <li>2. (밀폐공간 방문 금지) 숙소 등 밀폐된 공간에 정당한 업무 목적 없이 방문하거나 타인을 초대하지 않는다.</li>
+          <li>3. (상호 존중) 음주 회식 강요 등 상대방이 거부감을 느끼는 행위는 하지 않으며, 서로 존중하는 태도를 유지한다.</li>
+          <li>4. (무관용 원칙 수용) 출장 중 성 비위 사건 발생 시, 공단의 무관용 원칙에 따른 즉각적인 처벌 및 인사 조치 등 모든 책임을 감수한다.</li>
+          <li>5. (신고 의무) 본인 또는 동료가 피해를 입은 경우, 즉시 공단 성고충상담원에게 도움을 요청하거나 정해진 절차에 따라 신고한다.</li>
+        </ol>
+
+        <div class="bg-slate-50 border border-slate-300 rounded-lg p-3 mb-6 text-xs">
+          <p class="font-bold mb-1">※ 신고센터 및 방법</p>
+          <p class="mb-0.5">1) 온라인 신고센터</p>
+          <p class="pl-3">- 전자결재시스템 → 게시판 → 내부청렴 → 신고센터</p>
+          <p class="pl-3 mb-1">- 홈페이지 → 윤리·인권경영 → CEO Hot-line → 신고센터</p>
+          <p class="mb-2">2) 오프라인 신고센터 : 기획안전팀(041-832-5508) 담당자 및 성고충상담원</p>
+          <table class="w-full border-collapse border border-slate-300 text-center bg-white">
+            <thead class="bg-slate-100">
+              <tr>
+                <th class="border border-slate-300 py-1">소속</th>
+                <th class="border border-slate-300 py-1">직위</th>
+                <th class="border border-slate-300 py-1">성명</th>
+                <th class="border border-slate-300 py-1">성별</th>
+                <th class="border border-slate-300 py-1">연락처</th>
+                <th class="border border-slate-300 py-1">이메일</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="border border-slate-300 py-1">기획안전팀</td><td class="border border-slate-300 py-1">대리</td><td class="border border-slate-300 py-1">이정기</td><td class="border border-slate-300 py-1">남자</td><td class="border border-slate-300 py-1">010-6474-1311</td><td class="border border-slate-300 py-1">leejk1311@buyeofmc.or.kr</td></tr>
+              <tr><td class="border border-slate-300 py-1">기획안전팀</td><td class="border border-slate-300 py-1">주임</td><td class="border border-slate-300 py-1">김연희</td><td class="border border-slate-300 py-1">여자</td><td class="border border-slate-300 py-1">010-6365-9101</td><td class="border border-slate-300 py-1">yeonhee@buyeofmc.or.kr</td></tr>
+              <tr><td class="border border-slate-300 py-1">경영지원팀</td><td class="border border-slate-300 py-1">차장</td><td class="border border-slate-300 py-1">송범진</td><td class="border border-slate-300 py-1">남자</td><td class="border border-slate-300 py-1">010-7447-7077</td><td class="border border-slate-300 py-1">raichou@buyeofmc.or.kr</td></tr>
+              <tr><td class="border border-slate-300 py-1">유스호스텔</td><td class="border border-slate-300 py-1">대리</td><td class="border border-slate-300 py-1">소혜선</td><td class="border border-slate-300 py-1">여자</td><td class="border border-slate-300 py-1">010-8668-0970</td><td class="border border-slate-300 py-1">thgptjs@buyeofmc.or.kr</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="text-center space-y-4">
+          <p id="pSubmittedDate" class="text-sm font-medium"></p>
+          <div class="flex items-center justify-center gap-3 text-sm">
+            <span>서약자 : <strong id="pSignName"></strong></span>
+            <img id="pSignImg" src="" alt="서명" class="h-12 w-auto border-b border-slate-400" />
+          </div>
+          <p class="text-lg font-extrabold tracking-widest pt-2">부여군시설관리공단 이사장 귀하</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw82Rwtq-gFEt9F-iidCBzpMVAZwz0VL9mQ9ILHB9ds9jhW8qX0Yu3Ux7rU6m6BgioQhQ/exec';
+    let allRecords = [];
+    let latestRecord = null;
+    let hasSignature = false;
+
+    // 탭 전환
+    function switchTab(tab) {
+      ['write', 'report', 'status'].forEach(t => {
+        document.getElementById('section-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        btn.classList.toggle('border-blue-400', t === tab);
+        btn.classList.toggle('text-white', t === tab);
+        btn.classList.toggle('border-transparent', t !== tab);
+        btn.classList.toggle('text-slate-300', t !== tab);
+      });
+      if (tab === 'status') loadRecords();
+    }
+
+    // 전체 동의 체크박스
+    document.getElementById('checkAll').addEventListener('change', function () {
+      document.querySelectorAll('.pledge-check').forEach(cb => cb.checked = this.checked);
+    });
+
+    // 전자서명 패드 설정
+    const canvas = document.getElementById('signatureCanvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = rect.width * ratio;
+      canvas.height = rect.height * ratio;
+      ctx.scale(ratio, ratio);
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#0f172a';
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      drawing = true;
+      hasSignature = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+    function moveDraw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+    function endDraw() { drawing = false; }
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', moveDraw, { passive: false });
+    window.addEventListener('touchend', endDraw);
+
+    function clearSignature() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasSignature = false;
+    }
+
+    // 서약서 제출 (Apps Script 연동)
+    document.getElementById('pledgeForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+      if (startDate > endDate) {
+        alert('출장 종료일은 출장 시작일 이후여야 합니다.');
+        return;
+      }
+      if (!hasSignature) {
+        alert('전자서명을 입력해 주세요.');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = '저장 중...';
+
+      const payload = {
+        department: document.getElementById('department').value,
+        position: document.getElementById('position').value.trim(),
+        name: document.getElementById('name').value.trim(),
+        startDate: startDate,
+        endDate: endDate,
+        signature: canvas.toDataURL('image/png')
+      };
+fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (response) { return response.json(); })
+        .then(function (res) {
+          btn.disabled = false;
+          btn.textContent = '서약서 제출하기';
+          if (res.status === 'ok') {
+            latestRecord = res.record;
+            document.getElementById('modalReceiptId').textContent = res.record.id;
+            document.getElementById('receiptModal').classList.remove('hidden');
+            document.getElementById('pledgeForm').reset();
+            clearSignature();
+          } else {
+            alert('저장 실패: ' + (res.message || '오류가 발생했습니다.'));
+          }
+        })
+        .catch(function (err) {
+          btn.disabled = false;
+          btn.textContent = '서약서 제출하기';
+          alert('서버 통신 오류: ' + err.message);
+        });
+    });
+
+    // 현황 데이터 불러오기
+    function loadRecords() {
+      const tbody = document.getElementById('statusTableBody');
+      tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">데이터를 불러오는 중...</td></tr>';
+fetch(API_URL + '?action=list')
+        .then(function (response) { return response.json(); })
+        .then(function (res) {
+          allRecords = res.records || [];
+          renderTable();
+        })
+        .catch(function (err) {
+          tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-red-500">불러오기 실패: ' + err.message + '</td></tr>';
+        });
+    }
+
+    function renderTable() {
+      const q = document.getElementById('filterName').value.trim().toLowerCase();
+      const dept = document.getElementById('filterDept').value;
+      const month = document.getElementById('filterMonth').value;
+
+      const filtered = allRecords.filter(r => {
+        const matchQ = !q || r.name.toLowerCase().includes(q) || r.id.toLowerCase().includes(q);
+        const matchDept = !dept || r.department === dept;
+        const matchMonth = !month || (r.startDate && r.startDate.startsWith(month));
+        return matchQ && matchDept && matchMonth;
+      });
+
+      const nowMonth = new Date().toISOString().slice(0, 7);
+      document.getElementById('statTotal').textContent = allRecords.length + '건';
+      document.getElementById('statMonth').textContent = allRecords.filter(r => r.startDate && r.startDate.startsWith(nowMonth)).length + '건';
+      document.getElementById('statDepts').textContent = new Set(allRecords.map(r => r.department)).size + '개';
+
+      const tbody = document.getElementById('statusTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">조건에 맞는 서약 내역이 없습니다.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2.5 font-mono text-xs text-blue-800 font-semibold whitespace-nowrap">${r.id}</td>
+          <td class="px-3 py-2.5 text-xs text-slate-600 whitespace-nowrap">${r.submittedAt}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap">${r.department}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap">${r.position}</td>
+          <td class="px-3 py-2.5 font-semibold whitespace-nowrap">${r.name}</td>
+          <td class="px-3 py-2.5 text-xs whitespace-nowrap">${r.startDate} ~ ${r.endDate}</td>
+          <td class="px-3 py-2.5 text-center whitespace-nowrap space-x-1">
+            <button onclick="openPrintModal('${r.id}')" class="text-xs bg-blue-50 text-blue-800 border border-blue-200 px-2.5 py-1 rounded font-semibold hover:bg-blue-100">상세/인쇄</button>
+            <button onclick="deleteRecord('${r.id}')" class="text-xs bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded font-semibold hover:bg-red-100">삭제</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteRecord(id) {
+      if (!confirm(id + ' 내역을 삭제하시겠습니까?')) return;
+fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'delete', id: id })
+      })
+        .then(function () { loadRecords(); });
+    }
+
+    function openPrintModal(id) {
+      const r = allRecords.find(x => x.id === id) || (latestRecord && latestRecord.id === id ? latestRecord : null);
+      if (!r) return;
+      document.getElementById('pReceiptId').textContent = r.id;
+      document.getElementById('pDept').textContent = r.department;
+      document.getElementById('pPos').textContent = r.position;
+      document.getElementById('pName').textContent = r.name;
+      document.getElementById('pPeriod').textContent = `${r.startDate} ~ ${r.endDate}`;
+      const d = (r.submittedAt || '').slice(0, 10).split('-');
+      document.getElementById('pSubmittedDate').textContent = d.length === 3 ? `${d[0]}. ${d[1]}. ${d[2]}.` : r.submittedAt;
+      document.getElementById('pSignName').textContent = r.name;
+      document.getElementById('pSignImg').src = r.signature || '';
+      document.getElementById('printModal').classList.remove('hidden');
+    }
+
+    function openLatestPrint() {
+      closeReceiptModal();
+      if (latestRecord) openPrintModal(latestRecord.id);
+    }
+    function closePrintModal() { document.getElementById('printModal').classList.add('hidden'); }
+    function closeReceiptModal() { document.getElementById('receiptModal').classList.add('hidden'); }
+    function copyReceiptId() {
+      const id = document.getElementById('modalReceiptId').textContent;
+      navigator.clipboard.writeText(id).then(() => alert('접수번호가 복사되었습니다: ' + id));
+    }
+
+    function downloadCSV() {
+      const headers = ['접수번호', '제출일시', '소속(부서)', '직위', '성명', '출장시작일', '출장종료일'];
+      const rows = allRecords.map(r => [r.id, r.submittedAt, r.department, r.position, r.name, r.startDate, r.endDate]);
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Clean_Safe_Trip_서약현황_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+  </script>
+</body>
+</html>
